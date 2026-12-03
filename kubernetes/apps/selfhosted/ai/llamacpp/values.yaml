@@ -1,0 +1,141 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/refs/heads/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+
+# Gemma 4 E4B (vision + audio) served by llama.cpp.
+# Google QAT q4_0 weights: ~4.8 GiB model + ~0.9 GiB multimodal projector.
+controllers:
+  llamacpp:
+    annotations:
+      reloader.stakater.com/auto: "true"
+    initContainers:
+      fetch-model:
+        image:
+          repository: curlimages/curl
+          tag: 8.16.0@sha256:463eaf6072688fe96ac64fa623fe73e1dbe25d8ad6c34404a669ad3ce1f104b6
+        command:
+          - /bin/sh
+          - -c
+        args:
+          - |
+            set -eu
+            fetch() {
+              if [ -s "$2" ]; then
+                echo "$2 already present, skipping download"
+                return 0
+              fi
+              echo "downloading $1"
+              curl -fL --retry 5 --retry-delay 10 --connect-timeout 30 -o "$2.part" "$1"
+              mv "$2.part" "$2"
+            }
+            fetch "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf/resolve/main/gemma-4-E4B_q4_0-it.gguf" /models/gemma-4-E4B_q4_0-it.gguf
+            fetch "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf/resolve/main/gemma-4-E4B-it-mmproj.gguf" /models/gemma-4-E4B-it-mmproj.gguf
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+    containers:
+      app:
+        image:
+          repository: ghcr.io/ggml-org/llama.cpp
+          tag: server-b5350@sha256:8a0a31d0b342f96b2c5453eedadbb0544d6d426bd43c9ea6f62b2bd2489be676
+        args:
+          - --host
+          - 0.0.0.0
+          - --port
+          - "8080"
+          - --model
+          - /models/gemma-4-E4B_q4_0-it.gguf
+          - --mmproj
+          - /models/gemma-4-E4B-it-mmproj.gguf
+          - --alias
+          - gemma-4-e4b
+          - --ctx-size
+          - "32768"
+          - --threads
+          - "8"
+          - --threads-batch
+          - "16"
+          - --jinja
+          - --metrics
+        env:
+          TZ: Europe/Berlin
+          HOME: /tmp
+        probes:
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /health
+                port: 8080
+              periodSeconds: 10
+              failureThreshold: 60
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /health
+                port: 8080
+              periodSeconds: 30
+              failureThreshold: 3
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /health
+                port: 8080
+              periodSeconds: 10
+        resources:
+          requests:
+            cpu: 500m
+            memory: 6Gi
+          limits:
+            memory: 8Gi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+service:
+  app:
+    controller: llamacpp
+    ports:
+      http:
+        port: 8080
+route:
+  app:
+    hostnames:
+      - llm.devpi.de
+    parentRefs:
+      - name: web-internal
+        namespace: cilium
+        sectionName: https
+    rules:
+      - backendRefs:
+          - identifier: app
+            port: 8080
+        matches:
+          - path:
+              type: PathPrefix
+              value: /
+persistence:
+  models:
+    type: persistentVolumeClaim
+    accessMode: ReadWriteOnce
+    size: 10Gi
+    storageClass: longhorn-ephemeral
+    globalMounts:
+      - path: /models
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
