@@ -90,7 +90,7 @@ controllers:
         resources:
           requests:
             cpu: 500m
-            memory: 6Gi
+            memory: 4Gi
           limits:
             memory: 8Gi
         securityContext:
