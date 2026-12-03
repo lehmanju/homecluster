@@ -37,7 +37,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/ggml-org/llama.cpp
-          tag: server-b5350@sha256:8a0a31d0b342f96b2c5453eedadbb0544d6d426bd43c9ea6f62b2bd2489be676
+          tag: server-b12949@sha256:df64ba4823d816624f4e14e6e79da6d1f876925905a7a4fb72a1ec868d5b5959
         args:
           - --host
           - 0.0.0.0
