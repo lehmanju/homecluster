@@ -19,11 +19,6 @@ controllers:
           # RAG web search backend (SearXNG - cluster-internal)
           RAG_WEB_SEARCH_ENGINE: searxng
           SEARXNG_QUERY_URL: http://searxng.searxng.svc.cluster.local:8080/search?q=<query>
-          # LLM backend (llama.cpp serving Gemma 4 E4B - cluster-internal, no auth)
-          ENABLE_OLLAMA_API: false
-          OPENAI_API_BASE_URL: http://llamacpp.llamacpp.svc.cluster.local:8080/v1
-          OPENAI_API_KEY: sk-no-key-required
-          DEFAULT_MODELS: gemma-4-e4b
         envFrom:
           - secretRef:
               name: open-webui-secret
