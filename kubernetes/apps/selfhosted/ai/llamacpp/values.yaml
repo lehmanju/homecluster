@@ -59,6 +59,8 @@ controllers:
           - "16"
           - --reasoning-budget
           - "0"
+          - --chat-template-kwargs
+          - '{"enable_thinking":false}'
           - --jinja
           - --metrics
         env:
