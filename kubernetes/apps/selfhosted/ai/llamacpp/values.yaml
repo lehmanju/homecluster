@@ -51,10 +51,14 @@ controllers:
           - gemma-4-e4b
           - --ctx-size
           - "32768"
+          - --parallel
+          - "1"
           - --threads
-          - "8"
+          - "12"
           - --threads-batch
           - "16"
+          - --reasoning-budget
+          - "0"
           - --jinja
           - --metrics
         env:
