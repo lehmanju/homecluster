@@ -1,0 +1,5 @@
+helm:
+  chart: librechat
+  releaseName: librechat
+  version: 3.2.4
+  repo: oci://ghcr.io/librechat-ai/librechat-chart/librechat

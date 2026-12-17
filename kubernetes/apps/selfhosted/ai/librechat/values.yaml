@@ -1,0 +1,80 @@
+fullnameOverride: librechat
+
+global:
+  librechat:
+    existingSecretName: librechat-secret
+
+ingress:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    memory: 2Gi
+
+librechat:
+  configEnv:
+    TZ: Europe/Berlin
+    DOMAIN_CLIENT: https://librechat.devpi.de
+    DOMAIN_SERVER: https://librechat.devpi.de
+    TRUST_PROXY: "1"
+    ALLOW_REGISTRATION: "true"
+  imageVolume:
+    storageClassName: longhorn-backup
+
+volumes:
+  - name: uploads
+    persistentVolumeClaim:
+      claimName: librechat-uploads
+
+volumeMounts:
+  - name: uploads
+    mountPath: /app/uploads
+
+librechat-rag-api:
+  enabled: true
+  image:
+    tag: v0.9.2
+  postgresql:
+    primary:
+      persistence:
+        storageClass: longhorn-backup
+        size: 5Gi
+  resources:
+    requests:
+      cpu: 25m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+mongodb:
+  auth:
+    existingSecret: librechat-mongodb-secret
+  persistence:
+    storageClass: longhorn-backup
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+meilisearch:
+  image:
+    tag: v1.35.1
+  environment:
+    MEILI_ENV: production
+  auth:
+    existingMasterKeySecret: librechat-secret
+  persistence:
+    storageClass: longhorn-backup
+    size: 5Gi
+  resources:
+    requests:
+      cpu: 25m
+      memory: 256Mi
+    limits:
+      memory: 1Gi

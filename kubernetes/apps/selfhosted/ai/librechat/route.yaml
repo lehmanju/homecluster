@@ -1,0 +1,24 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: librechat-main
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: web-internal
+      namespace: cilium
+      sectionName: https
+  hostnames:
+    - librechat.devpi.de
+  rules:
+    - backendRefs:
+        - kind: Service
+          group: ""
+          port: 3080
+          name: librechat
+          weight: 1
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
