@@ -3,8 +3,6 @@
 
 controllers:
   searxng:
-    annotations:
-      reloader.stakater.com/auto: "true"
     pod:
       securityContext:
         fsGroup: 977
