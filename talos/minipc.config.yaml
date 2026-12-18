@@ -5,7 +5,7 @@ machine:
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 installer:
-  image: factory.talos.dev/metal-installer/7c9e329e408b058e4bdb5e18e4af75eed95d5b53944d6024fa59f8fa235e1741:v1.14.4
+  image: factory.talos.dev/metal-installer/7c9e329e408b058e4bdb5e18e4af75eed95d5b53944d6024fa59f8fa235e1741:v1.14.8
 provisioning:
   diskSelector:
     match: disk.wwid == "eui.000000000000000100a07524479db782"
