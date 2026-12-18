@@ -46,6 +46,13 @@ librechat:
       allowedAddresses:
       - "searxng.searxng.svc.cluster.local:8080"
 
+    fileConfig:
+      endpoints:
+        Mistral:
+          defaultLLMDeliveryPath:
+            overrides:
+              application/pdf: text
+
     endpoints:
       custom:
       - name: "Mistral"
