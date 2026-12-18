@@ -23,8 +23,8 @@ resources:
 librechat:
   configEnv:
     TZ: Europe/Berlin
-    DOMAIN_CLIENT: https://librechat.devpi.de
-    DOMAIN_SERVER: https://librechat.devpi.de
+    DOMAIN_CLIENT: https://chat.devpi.de
+    DOMAIN_SERVER: https://chat.devpi.de
     TRUST_PROXY: "1"
     ALLOW_REGISTRATION: "true"
   imageVolume:
@@ -37,6 +37,9 @@ librechat:
     interface:
       contextUsage: true
       contextCost: true
+      currency:
+        code: EUR
+        rate: 0.85
 
     webSearch:
       searchProvider: "searxng"
@@ -59,12 +62,23 @@ librechat:
         apiKey: "${MISTRAL_API_KEY}"
         baseURL: "https://api.mistral.ai/v1"
         models:
-          default: ["mistral-5-nano", "mistral-tiny", "mistral-small", "mistral-medium", "mistral-large-latest"]
-          fetch: true
+          default: ["mistral-5-nano", "mistral-5-flash"]
+          fetch: false
         titleConvo: true
         titleModel: "mistral-5-nano"
         modelDisplayLabel: "Mistral"
         dropParams: ["stop", "user", "frequency_penalty", "presence_penalty"]
+        tokenConfig:
+          mistral-5-nano:
+            prompt: 0.105
+            completion: 0.3
+            context: 1048576
+            cacheRead: 0.0125
+          mistral-5-flash:
+            prompt: 0.21
+            completion: 0.6
+            context: 1048576
+            cacheRead: 0.025
 
 volumes:
   - name: uploads

@@ -10,7 +10,7 @@ spec:
       namespace: cilium
       sectionName: https
   hostnames:
-    - librechat.devpi.de
+    - chat.devpi.de
   rules:
     - backendRefs:
         - kind: Service
