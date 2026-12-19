@@ -9,7 +9,7 @@
                 "(^|/)argocd-app-config\\.ya?ml$"
             ],
             matchStrings: [
-                'helm[repo != null and $not($contains(repo, "oci://"))].{ "depName": chart, "currentValue": version, "registryUrl": repo }'
+                'helm[repo != null and ($contains(repo, "http://") or $contains(repo, "https://"))].{ "depName": chart, "currentValue": version, "registryUrl": repo }'
             ],
             datasourceTemplate: "helm",
         },
@@ -21,7 +21,7 @@
                 "(^|/)argocd-app-config\\.ya?ml$"
             ],
             matchStrings: [
-                'helm[repo != null and $contains(repo, "oci://")].{ "depName": chart, "currentValue": version, "packageName": $substring(repo, 6) }'
+                'helm[repo != null and $not($contains(repo, "http://")) and $not($contains(repo, "https://"))].{ "depName": chart, "currentValue": version, "packageName": $contains(repo, "oci://") ? $substring(repo, 6) : (repo & "/" & chart) }'
             ],
             datasourceTemplate: "docker",
         },
