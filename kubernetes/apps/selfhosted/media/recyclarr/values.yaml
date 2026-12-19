@@ -1,18 +1,11 @@
 controllers:
   recyclarr:
-    type: cronjob
-    cronjob:
-      schedule: 0 0 * * *
-      backoffLimit: 0
-      concurrencyPolicy: Forbid
-      successfulJobsHistory: 1
-      failedJobsHistory: 1
-      ttlSecondsAfterFinished: 86400
+    type: deployment
     containers:
       app:
         image:
           repository: ghcr.io/recyclarr/recyclarr
-          tag: 8.8.1@sha256:3e9c41b9ec29bbf65fe846864058730d321a21f7695d8c0d9437b73e34d50ad9
+          tag: 9.2.0@sha256:943f593c32a28ef808a29e376adee475ec3fd17bfa85289285e3c5c18a4a1d9b
         env:
           - name: RADARR_API_KEY
             valueFrom:
@@ -25,19 +18,50 @@ controllers:
                 name: sonarr-secret
                 key: SONARR__AUTH__APIKEY
           - name: RECYCLARR_DATA_DIR
-            value: /tmp
-        args: ["sync"]
+            value: /data
+        envFrom:
+          - secretRef:
+              name: recyclarr-secret
+        probes:
+          liveness: &probes
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /livez
+                port: 7983
+              periodSeconds: 30
+              timeoutSeconds: 5
+              failureThreshold: 5
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /readyz
+                port: 7983
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 5
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /livez
+                port: 7983
+              failureThreshold: 60
+              periodSeconds: 10
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
           capabilities: { drop: ["ALL"] }
         resources:
           requests:
-            cpu: 10m
-          limits:
+            cpu: 5m
             memory: 128Mi
-    pod:
-      restartPolicy: Never
+          limits:
+            memory: 256Mi
 defaultPodOptions:
   securityContext:
     runAsNonRoot: true
@@ -51,6 +75,12 @@ persistence:
     accessMode: ReadWriteOnce
     size: 5Gi
     storageClass: longhorn-backup
+    advancedMounts:
+      recyclarr:
+        app:
+          - path: /config
+          - path: /data
+            subPath: data
   config-file:
     type: configMap
     name: recyclarr-configmap
@@ -58,14 +88,13 @@ persistence:
       - path: /config/recyclarr.yml
         subPath: recyclarr.yml
         readOnly: true
+      - path: /config/settings.yml
+        subPath: settings.yml
+        readOnly: true
   tmpfs:
     type: emptyDir
     advancedMounts:
       recyclarr:
         app:
-          - path: /config/logs
-            subPath: logs
-          - path: /config/repositories
-            subPath: repositories
           - path: /tmp
             subPath: tmp
