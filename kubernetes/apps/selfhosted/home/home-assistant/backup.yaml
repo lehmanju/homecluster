@@ -1,0 +1,39 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: homeassistant-data-a
+spec:
+  sources:
+    - pvc:
+        name: homeassistant-data-a
+  mover:
+    securityContext:
+      runAsUser: 568
+      runAsGroup: 568
+    podSecurityContext:
+      fsGroup: 568
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: homeassistant-data-a
+spec:
+  policyRef:
+    name: homeassistant-data-a
+  schedule:
+    cron: "30 4 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: homeassistant-data-a
+spec:
+  source:
+    fromPolicy:
+      name: homeassistant-data-a
+  mover:
+    securityContext:
+      runAsUser: 568
+      runAsGroup: 568
+    podSecurityContext:
+      fsGroup: 568

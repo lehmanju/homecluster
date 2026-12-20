@@ -3,3 +3,7 @@ kind: Kustomization
 resources:
   - ./media-pvc.yaml
   - ./resourceclaim.yaml
+  - ./backup.yaml
+
+components:
+  - ../../../../components/kopiur

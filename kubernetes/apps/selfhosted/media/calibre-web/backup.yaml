@@ -1,0 +1,27 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: calibre-web
+spec:
+  sources:
+    - pvc:
+        name: calibre-web
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: calibre-web
+spec:
+  policyRef:
+    name: calibre-web
+  schedule:
+    cron: "30 2 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: calibre-web
+spec:
+  source:
+    fromPolicy:
+      name: calibre-web

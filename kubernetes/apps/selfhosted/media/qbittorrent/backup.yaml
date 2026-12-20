@@ -1,0 +1,55 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: qbittorrent-config
+spec:
+  sources:
+    - pvc:
+        name: qbittorrent-config
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: qbittorrent-qui-config
+spec:
+  sources:
+    - pvc:
+        name: qbittorrent-qui-config
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: qbittorrent-config
+spec:
+  policyRef:
+    name: qbittorrent-config
+  schedule:
+    cron: "20 3 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: qbittorrent-qui-config
+spec:
+  policyRef:
+    name: qbittorrent-qui-config
+  schedule:
+    cron: "30 3 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: qbittorrent-config
+spec:
+  source:
+    fromPolicy:
+      name: qbittorrent-config
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: qbittorrent-qui-config
+spec:
+  source:
+    fromPolicy:
+      name: qbittorrent-qui-config

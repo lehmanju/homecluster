@@ -1,6 +1,8 @@
 ---
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+resources:
+  - ./backup.yaml
 generators:
   - ./secret-generator.yaml
 configMapGenerator:
@@ -10,3 +12,6 @@ configMapGenerator:
       - ./resources/settings.yml
 generatorOptions:
   disableNameSuffixHash: true
+
+components:
+  - ../../../../components/kopiur

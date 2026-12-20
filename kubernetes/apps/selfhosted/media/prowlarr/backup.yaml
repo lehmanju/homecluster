@@ -1,0 +1,27 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: prowlarr
+spec:
+  sources:
+    - pvc:
+        name: prowlarr
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: prowlarr
+spec:
+  policyRef:
+    name: prowlarr
+  schedule:
+    cron: "10 3 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: prowlarr
+spec:
+  source:
+    fromPolicy:
+      name: prowlarr

@@ -1,0 +1,27 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: radicale-data-a
+spec:
+  sources:
+    - pvc:
+        name: radicale-data-a
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: radicale-data-a
+spec:
+  policyRef:
+    name: radicale-data-a
+  schedule:
+    cron: "50 5 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: radicale-data-a
+spec:
+  source:
+    fromPolicy:
+      name: radicale-data-a

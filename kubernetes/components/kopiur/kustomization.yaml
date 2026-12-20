@@ -1,0 +1,52 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target:
+      group: kopiur.home-operations.com
+      version: v1alpha1
+      kind: SnapshotPolicy
+    patch: |-
+      - op: add
+        path: /spec/repository
+        value:
+          kind: ClusterRepository
+          name: hetzner
+      - op: add
+        path: /spec/credentialProjection
+        value:
+          enabled: true
+      - op: add
+        path: /spec/copyMethod
+        value: Snapshot
+      - op: add
+        path: /spec/volumeSnapshotClassName
+        value: longhorn
+      - op: add
+        path: /spec/retention
+        value:
+          keepDaily: 7
+          keepWeekly: 4
+          keepMonthly: 4
+      - op: add
+        path: /spec/verification
+        value:
+          quick:
+            schedule:
+              cron: "H 3 * * *"
+  - target:
+      group: kopiur.home-operations.com
+      version: v1alpha1
+      kind: Restore
+    patch: |-
+      - op: add
+        path: /spec/credentialProjection
+        value:
+          enabled: true
+      - op: add
+        path: /spec/policy
+        value:
+          onMissingSnapshot: Continue
+      - op: add
+        path: /spec/target
+        value:
+          populator: {}

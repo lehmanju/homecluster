@@ -1,0 +1,55 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: bookboss-config
+spec:
+  sources:
+    - pvc:
+        name: bookboss-config
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: bookboss-library
+spec:
+  sources:
+    - pvc:
+        name: bookboss-library
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: bookboss-config
+spec:
+  policyRef:
+    name: bookboss-config
+  schedule:
+    cron: "10 2 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: bookboss-library
+spec:
+  policyRef:
+    name: bookboss-library
+  schedule:
+    cron: "20 2 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: bookboss-config
+spec:
+  source:
+    fromPolicy:
+      name: bookboss-config
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: bookboss-library
+spec:
+  source:
+    fromPolicy:
+      name: bookboss-library

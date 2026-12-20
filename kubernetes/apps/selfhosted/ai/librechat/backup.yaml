@@ -1,0 +1,139 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: librechat-uploads
+spec:
+  sources:
+    - pvc:
+        name: librechat-uploads
+  mover:
+    podSecurityContext:
+      fsGroup: 2000
+      supplementalGroups: [2000]
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: librechat-images
+spec:
+  sources:
+    - pvc:
+        name: librechat-images
+  mover:
+    podSecurityContext:
+      fsGroup: 2000
+      supplementalGroups: [2000]
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: librechat-mongodb
+spec:
+  sources:
+    - pvc:
+        name: librechat-mongodb
+  mover:
+    securityContext:
+      runAsUser: 1001
+      runAsGroup: 1001
+    podSecurityContext:
+      fsGroup: 1001
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: librechat-meilisearch
+spec:
+  sources:
+    - pvc:
+        name: librechat-meilisearch
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: librechat-uploads
+spec:
+  policyRef:
+    name: librechat-uploads
+  schedule:
+    cron: "40 4 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: librechat-images
+spec:
+  policyRef:
+    name: librechat-images
+  schedule:
+    cron: "50 4 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: librechat-mongodb
+spec:
+  policyRef:
+    name: librechat-mongodb
+  schedule:
+    cron: "0 5 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: librechat-meilisearch
+spec:
+  policyRef:
+    name: librechat-meilisearch
+  schedule:
+    cron: "10 5 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: librechat-uploads
+spec:
+  source:
+    fromPolicy:
+      name: librechat-uploads
+  mover:
+    podSecurityContext:
+      fsGroup: 2000
+      supplementalGroups: [2000]
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: librechat-images
+spec:
+  source:
+    fromPolicy:
+      name: librechat-images
+  mover:
+    podSecurityContext:
+      fsGroup: 2000
+      supplementalGroups: [2000]
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: librechat-mongodb
+spec:
+  source:
+    fromPolicy:
+      name: librechat-mongodb
+  mover:
+    securityContext:
+      runAsUser: 1001
+      runAsGroup: 1001
+    podSecurityContext:
+      fsGroup: 1001
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: librechat-meilisearch
+spec:
+  source:
+    fromPolicy:
+      name: librechat-meilisearch

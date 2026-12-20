@@ -1,0 +1,27 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: opengym
+spec:
+  sources:
+    - pvc:
+        name: opengym
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: opengym
+spec:
+  policyRef:
+    name: opengym
+  schedule:
+    cron: "20 5 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: opengym
+spec:
+  source:
+    fromPolicy:
+      name: opengym

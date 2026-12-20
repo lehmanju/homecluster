@@ -1,0 +1,66 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: ClusterRepository
+metadata:
+  name: hetzner
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  allowedNamespaces:
+    all: true
+  backend:
+    sftp:
+      # Hetzner Storage Box SFTP endpoint, e.g. u123456.your-storagebox.de
+      host: "u758357.your-storagebox.de"
+      port: 22
+      # Absolute path to the kopia repository on the storage box.
+      path: "/home/homecluster/kopia-repository"
+      # Storage Box SSH user, e.g. u123456
+      username: "u758357"
+      auth:
+        secretRef:
+          name: kopiur-repository-secret
+          namespace: kopiur-system
+  encryption:
+    passwordSecretRef:
+      name: kopiur-repository-secret
+      namespace: kopiur-system
+      key: KOPIA_PASSWORD
+  create:
+    enabled: true
+  credentialProjection:
+    allowed: true
+  identityDefaults:
+    hostnameExpr: namespace
+    usernameExpr: policyName
+  maintenance:
+    schedule:
+      quick:
+        cron: "0 * * * *"
+        jitter: 10m
+      full:
+        cron: "0 3 * * *"
+        jitter: 1h
+  moverDefaults:
+    cache:
+      contentCacheSizeMb: 512
+      metadataCacheSizeMb: 1024
+    podLabels:
+      app.kubernetes.io/name: kopiur-mover
+    securityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      runAsNonRoot: true
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+      seccompProfile:
+        type: RuntimeDefault
+    podSecurityContext:
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+  parameters:
+    epoch:
+      minDuration: 1h
+  scheduleDefaults:
+    timezone: Europe/Berlin
+    jitter: 30m

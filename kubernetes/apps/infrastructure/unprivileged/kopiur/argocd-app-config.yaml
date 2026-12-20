@@ -1,0 +1,7 @@
+helm:
+  chart: kopiur
+  releaseName: kopiur
+  version: 0.11.6
+  repo: oci://ghcr.io/home-operations/charts/kopiur
+app:
+  namespace: kopiur-system

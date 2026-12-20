@@ -51,3 +51,5 @@ spec:
         managedNamespaceMetadata:
           labels:
             pod-security.kubernetes.io/enforce: '{{ if dig "app" "privileged" .path.basename . }}privileged{{ else }}baseline{{ end }}'
+          annotations:
+            kopiur.home-operations.com/privileged-movers: '{{ if dig "app" "privilegedMovers" .path.basename . }}true{{ else }}false{{ end }}'

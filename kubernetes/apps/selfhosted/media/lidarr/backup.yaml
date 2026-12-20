@@ -1,0 +1,27 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: lidarr-config
+spec:
+  sources:
+    - pvc:
+        name: lidarr-config
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: lidarr-config
+spec:
+  policyRef:
+    name: lidarr-config
+  schedule:
+    cron: "0 3 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: lidarr-config
+spec:
+  source:
+    fromPolicy:
+      name: lidarr-config

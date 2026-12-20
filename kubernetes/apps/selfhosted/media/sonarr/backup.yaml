@@ -1,0 +1,27 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: sonarr-config
+spec:
+  sources:
+    - pvc:
+        name: sonarr-config
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: sonarr-config
+spec:
+  policyRef:
+    name: sonarr-config
+  schedule:
+    cron: "10 4 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: sonarr-config
+spec:
+  source:
+    fromPolicy:
+      name: sonarr-config

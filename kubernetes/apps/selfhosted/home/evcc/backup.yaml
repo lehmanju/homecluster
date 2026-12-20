@@ -1,0 +1,39 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: evcc
+spec:
+  sources:
+    - pvc:
+        name: evcc
+  mover:
+    securityContext:
+      runAsUser: 568
+      runAsGroup: 568
+    podSecurityContext:
+      fsGroup: 568
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: evcc
+spec:
+  policyRef:
+    name: evcc
+  schedule:
+    cron: "20 4 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: evcc
+spec:
+  source:
+    fromPolicy:
+      name: evcc
+  mover:
+    securityContext:
+      runAsUser: 568
+      runAsGroup: 568
+    podSecurityContext:
+      fsGroup: 568

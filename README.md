@@ -26,3 +26,7 @@ The local key is a YubiKey-backed age key ("Sops Homecluster Master Key", serial
 Encrypt or decrypt files in place with `just encrypt <file>` and `just decrypt <file>`.
 
 The cluster key is used for `kubernetes/apps` secrets. Its private key is encrypted as `kubernetes/init/age-secret.sops.yaml` using my local key. This is the only occurence of that private key, I don't have it accessible anywhere else. This should prevent me from accidentally decrypting secrets. Instead, it's better to recreate/encrypt new secrets if they change.
+
+## Backups
+
+Selected application PVCs are backed up to a Hetzner Storage Box with Kopiur and Kopia. The setup uses Longhorn snapshots and one shared cluster repository. See [docs/kopiur.md](docs/kopiur.md) for the required secret values, encryption steps, and the restore procedure.

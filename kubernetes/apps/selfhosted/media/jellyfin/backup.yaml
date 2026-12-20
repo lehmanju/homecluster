@@ -1,0 +1,27 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: jellyfin
+spec:
+  sources:
+    - pvc:
+        name: jellyfin
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: jellyfin
+spec:
+  policyRef:
+    name: jellyfin
+  schedule:
+    cron: "50 2 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: jellyfin
+spec:
+  source:
+    fromPolicy:
+      name: jellyfin

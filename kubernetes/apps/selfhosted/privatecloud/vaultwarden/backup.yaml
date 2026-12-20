@@ -1,0 +1,41 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: vaultwarden-data-b
+spec:
+  sources:
+    - pvc:
+        name: vaultwarden-data-b
+  mover:
+    securityContext:
+      runAsUser: 0
+      runAsNonRoot: false
+      runAsGroup: 0
+    podSecurityContext:
+      fsGroup: 0
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: vaultwarden-data-b
+spec:
+  policyRef:
+    name: vaultwarden-data-b
+  schedule:
+    cron: "0 6 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: vaultwarden-data-b
+spec:
+  source:
+    fromPolicy:
+      name: vaultwarden-data-b
+  mover:
+    securityContext:
+      runAsUser: 0
+      runAsNonRoot: false
+      runAsGroup: 0
+    podSecurityContext:
+      fsGroup: 0

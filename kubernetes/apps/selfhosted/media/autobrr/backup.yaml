@@ -1,0 +1,27 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: autobrr
+spec:
+  sources:
+    - pvc:
+        name: autobrr
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: autobrr
+spec:
+  policyRef:
+    name: autobrr
+  schedule:
+    cron: "0 2 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: autobrr
+spec:
+  source:
+    fromPolicy:
+      name: autobrr

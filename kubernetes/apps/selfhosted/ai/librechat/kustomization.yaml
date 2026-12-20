@@ -3,5 +3,9 @@ kind: Kustomization
 resources:
   - ./route.yaml
   - ./uploads-pvc.yaml
+  - ./backup.yaml
 generators:
   - ./secret-generator.yaml
+
+components:
+  - ../../../../components/kopiur

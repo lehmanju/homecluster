@@ -1,0 +1,5 @@
+helm:
+  chart: snapshot-controller
+  releaseName: snapshot-controller
+  version: 5.4.1
+  repo: https://piraeus.io/helm-charts

@@ -1,0 +1,27 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: recyclarr
+spec:
+  sources:
+    - pvc:
+        name: recyclarr
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: recyclarr
+spec:
+  policyRef:
+    name: recyclarr
+  schedule:
+    cron: "50 3 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: recyclarr
+spec:
+  source:
+    fromPolicy:
+      name: recyclarr
