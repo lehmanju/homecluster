@@ -19,8 +19,10 @@ ArgoCDs initial password can be obtained with `argocd admin initial-password -n 
 
 ## Secrets
 
-Secrets are encrypted using SOPS. There are two different SOPS keys, one for my local machine, one for the cluster. 
+Secrets are encrypted using SOPS. There are two different SOPS keys, one for my local machine, one for the cluster.
 
-The local key is used to encrypt secrets in `talos/`, `network/` and `kubernetes/init`. These secrets are not required inside the cluster.
+The local key is a YubiKey-backed age key ("Sops Homecluster Master Key", serial 26240912, slot 1). Its recipient is configured in `.sops.yaml` and its public plugin identity is stored in `.sops-age-identity.txt`. The private key never leaves the YubiKey, and every decryption requires a touch. It is used to encrypt secrets in `talos/`, `network/` and `kubernetes/init`. These secrets are not required inside the cluster.
+
+Encrypt or decrypt files in place with `just encrypt <file>` and `just decrypt <file>`.
 
 The cluster key is used for `kubernetes/apps` secrets. Its private key is encrypted as `kubernetes/init/age-secret.sops.yaml` using my local key. This is the only occurence of that private key, I don't have it accessible anywhere else. This should prevent me from accidentally decrypting secrets. Instead, it's better to recreate/encrypt new secrets if they change.

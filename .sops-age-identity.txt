@@ -1,0 +1,7 @@
+# Public identity for the YubiKey-backed SOPS key "Sops Homecluster Master Key".
+# The private key never leaves the YubiKey; decrypting requires a PIN and a touch.
+#       Serial: 26240912, Slot: 1
+#   PIN policy: Once   (A PIN is required once per session, if set)
+# Touch policy: Always (A physical touch is required for every decryption)
+#    Recipient: see .sops.yaml
+AGE-PLUGIN-YUBIKEY-1JPNEQQVZQG0GXTMG03WQ23SSJGFUG7MKEJ8HMVMR5C0MELEW5FVYZJSAN4XDN827REXS0G83VT

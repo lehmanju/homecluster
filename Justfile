@@ -44,3 +44,11 @@ forward-argocd:
 
 forward-longhorn:
   kubectl port-forward svc/longhorn-frontend -n longhorn-system 13001:80
+
+# Encrypt a file in place using the recipient configured in .sops.yaml
+@encrypt FILE:
+  sops --encrypt --in-place {{ quote(FILE) }}
+
+# Decrypt a file in place using the YubiKey-backed key
+@decrypt FILE:
+  SOPS_AGE_KEY_FILE="{{ justfile_directory() }}/.sops-age-identity.txt" sops --decrypt --in-place {{ quote(FILE) }}
