@@ -1,3 +1,14 @@
 features:
   credentialProjection:
     enabled: true
+ui:
+  enabled: true
+  auth:
+    anonymous:
+      enabled: true
+      user: kopiur-ui-anonymous
+  rbac:
+    bindings:
+      - role: user
+        users:
+          - kopiur-ui-anonymous

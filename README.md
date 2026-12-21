@@ -29,4 +29,4 @@ The cluster key is used for `kubernetes/apps` secrets. Its private key is encryp
 
 ## Backups
 
-Selected application PVCs are backed up to a Hetzner Storage Box with Kopiur and Kopia. The setup uses Longhorn snapshots and one shared cluster repository. See [docs/kopiur.md](docs/kopiur.md) for the required secret values, encryption steps, and the restore procedure.
+Selected application PVCs are backed up to a Hetzner Storage Box with Kopiur and Kopia. The setup uses Longhorn snapshots and one shared cluster repository. The Kopiur web UI is available at <https://kopiur.devpi.de>. See [docs/kopiur.md](docs/kopiur.md) for the required secret values, encryption steps, and the restore procedure.
