@@ -130,3 +130,8 @@ apiVersion: v1alpha1
 kind: Layer2VIPConfig
 name: 10.10.1.20
 link: enp1s0
+---
+apiVersion: v1alpha1
+kind: UdevRulesConfig
+rules:
+  - 'SUBSYSTEM=="tty", KERNEL=="ttyUSB*", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{serial}=="fec6a9ba29b5f011917928b29050ea0e", GROUP="20", MODE="0660"'

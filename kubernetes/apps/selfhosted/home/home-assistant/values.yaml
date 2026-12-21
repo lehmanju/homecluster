@@ -15,6 +15,7 @@ controllers:
             cpu: 10m
           limits:
             memory: 800M
+            "squat.ai/zigbee": 1
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
@@ -56,6 +57,8 @@ defaultPodOptions:
     runAsNonRoot: true
     runAsUser: 568
     runAsGroup: 568
+    supplementalGroups:
+      - 20
     fsGroup: 568
     fsGroupChangePolicy: OnRootMismatch
 

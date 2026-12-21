@@ -36,6 +36,11 @@ configMaps:
               - count: 1000
                 paths:
                   - path: /dev/net/tun
+          - name: zigbee
+            groups:
+              - paths:
+                  - path: /dev/serial/by-id/usb-SONOFF_SONOFF_Dongle_Plus_MG24_fec6a9ba29b5f011917928b29050ea0e-if00-port0
+                    mountPath: /dev/zigbee
 
 persistence:
   config:
