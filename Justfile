@@ -1,12 +1,28 @@
 [working-directory: 'talos']
 @genconfig:
   mkdir -p ./clusterconfig
-  sops -d ./talsecret.sops.yaml > ./clusterconfig/.secrets.yaml
+  umask 077 && SOPS_AGE_KEY_FILE="{{ justfile_directory() }}/.sops-age-identity.txt" sops -d ./talsecret.sops.yaml > ./clusterconfig/.secrets.yaml
   talosctl gen config homecluster https://10.10.1.20:6443 --with-secrets ./clusterconfig/.secrets.yaml --config-patch-control-plane "@./minipc.config.yaml" --output-types controlplane,talosconfig --output-dir ./clusterconfig --force
   rm -f ./clusterconfig/.secrets.yaml
   talosctl --talosconfig ./clusterconfig/talosconfig config endpoint 10.10.1.22
   talosctl --talosconfig ./clusterconfig/talosconfig config node 10.10.1.22
   mv ./clusterconfig/controlplane.yaml ./clusterconfig/homecluster-minipc.yaml
+
+[working-directory: 'talos']
+[private]
+@_talosconfig:
+  mkdir -p ./clusterconfig
+  umask 077 && SOPS_AGE_KEY_FILE="{{ justfile_directory() }}/.sops-age-identity.txt" sops -d ./talsecret.sops.yaml > ./clusterconfig/.secrets.yaml
+  talosctl gen config homecluster https://10.10.1.20:6443 --with-secrets ./clusterconfig/.secrets.yaml --output-types talosconfig --output-dir ./clusterconfig --force
+  rm -f ./clusterconfig/.secrets.yaml
+  talosctl --talosconfig ./clusterconfig/talosconfig config endpoint 10.10.1.22
+  talosctl --talosconfig ./clusterconfig/talosconfig config node 10.10.1.22
+
+# Regenerate the Talos client config and merge the admin kubeconfig into ~/.kube/config
+[working-directory: 'talos']
+@kubeconfig: _talosconfig
+  mkdir -p ~/.kube
+  talosctl --talosconfig ./clusterconfig/talosconfig kubeconfig --force
 
 [working-directory: 'talos/clusterconfig']
 @apply-initial: genconfig

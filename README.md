@@ -12,6 +12,7 @@ Talos Kubernetes Cluster@Home with Applications managed by ArgoCD
 ## Setup
 
 Generate Talos machine config offline with `just genconfig`.
+To fetch the admin kubeconfig, run `just kubeconfig`; it merges the kubeconfig into `~/.kube/config` and regenerates the Talos client config from the SOPS-encrypted secrets.
 To deploy a cluster, run `just apply-initial`. This has to be done only once.
 Then run `just bootstrap` if it's the first node. Talos should now be running. After successful kubelet startup, run `helmfile apply -f kubernetes/init/helmfile.yaml` and `kubectl apply -f kubernetes/cluster.yaml`. Argo-CD should sync all apps and the cluster is up and running.
 
