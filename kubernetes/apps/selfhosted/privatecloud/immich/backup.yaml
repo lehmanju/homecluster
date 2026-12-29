@@ -1,0 +1,78 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: immich-db
+spec:
+  sources:
+    - pvc:
+        name: immich-db-1
+  # The CNPG operand image runs PostgreSQL as UID/GID 26.
+  mover:
+    securityContext:
+      runAsUser: 26
+      runAsGroup: 26
+    podSecurityContext:
+      fsGroup: 26
+  hooks:
+    beforeSnapshot:
+      - workloadExec:
+          podSelector:
+            matchLabels:
+              cnpg.io/cluster: immich-db
+              cnpg.io/instanceRole: primary
+          container: postgres
+          command: ["psql", "-c", "CHECKPOINT;"]
+          timeout: 2m
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: immich-library
+spec:
+  sources:
+    - pvc:
+        name: immich-library
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: immich-db
+spec:
+  policyRef:
+    name: immich-db
+  schedule:
+    cron: "10 6 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: immich-library
+spec:
+  policyRef:
+    name: immich-library
+  schedule:
+    cron: "20 6 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: immich-db
+spec:
+  source:
+    fromPolicy:
+      name: immich-db
+  mover:
+    securityContext:
+      runAsUser: 26
+      runAsGroup: 26
+    podSecurityContext:
+      fsGroup: 26
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: immich-library
+spec:
+  source:
+    fromPolicy:
+      name: immich-library

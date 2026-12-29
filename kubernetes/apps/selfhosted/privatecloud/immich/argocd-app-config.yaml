@@ -1,0 +1,7 @@
+helm:
+  chart: immich
+  releaseName: immich
+  version: 0.14.0
+  repo: oci://ghcr.io/immich-app/immich-charts
+app:
+  namespace: immich

@@ -37,5 +37,14 @@
           commitMessageTopic: "{{{groupName}}} group",
         },
       },
+      {
+        description: "Immich Group",
+        groupName: "Immich",
+        matchDatasources: ["docker"],
+        matchPackageNames: ["/immich-(server|machine-learning)/"],
+        group: {
+          commitMessageTopic: "{{{groupName}}} group",
+        },
+      },
     ],
   }
