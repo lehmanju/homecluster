@@ -1,7 +1,0 @@
-helm:
-  chart: app-template
-  releaseName: cross-seed
-  version: 5.4.0
-  repo: https://bjw-s-labs.github.io/helm-charts
-app:
-  namespace: media
