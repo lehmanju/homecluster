@@ -148,11 +148,17 @@ persistence:
       qbittorrent:
         app:
           - path: /config
-  downloads:
+  media:
     existingClaim: media
-    globalMounts:
-      - path: /media/Downloads/qbittorrent
-        subPath: Downloads/qbittorrent
+    advancedMounts:
+      qbittorrent:
+        app:
+          - path: /media/Downloads/qbittorrent
+            subPath: Downloads/qbittorrent
+      qui:
+        app:
+          - path: /media/Downloads/qbittorrent
+            subPath: Downloads/qbittorrent
   coredns:
     type: configMap
     identifier: qbittorrent-coredns
