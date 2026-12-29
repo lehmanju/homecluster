@@ -1,0 +1,7 @@
+helm:
+  chart: cloudnative-pg
+  releaseName: cloudnative-pg
+  version: 0.30.0
+  repo: oci://ghcr.io/cloudnative-pg/charts/cloudnative-pg
+app:
+  namespace: cnpg-system

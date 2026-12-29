@@ -1,0 +1,14 @@
+replicaCount: 1
+
+crds:
+  create: true
+
+monitoring:
+  podMonitorEnabled: true
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
