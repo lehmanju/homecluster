@@ -1,0 +1,36 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: immich-db
+  namespace: immich
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:19-standard-trixie
+  storage:
+    size: 10Gi
+    storageClass: longhorn-ephemeral
+  postgresql:
+    shared_preload_libraries:
+      - vchord
+    extensions:
+      - name: vchord
+        image:
+          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19
+  bootstrap:
+    initdb:
+      database: immich
+      owner: immich
+      encoding: UTF8
+      localeCType: C.UTF-8
+      localeCollate: C.UTF-8
+      # Immich does not run with database superuser privileges here, so create
+      # the extensions it needs during bootstrap.
+      postInitApplicationSQL:
+        - CREATE EXTENSION IF NOT EXISTS vchord CASCADE;
+        - CREATE EXTENSION IF NOT EXISTS earthdistance CASCADE;
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
