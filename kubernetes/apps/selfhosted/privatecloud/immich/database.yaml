@@ -2,7 +2,6 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: immich-db
-  namespace: immich
 spec:
   instances: 1
   imageName: ghcr.io/cloudnative-pg/postgresql:19-standard-trixie

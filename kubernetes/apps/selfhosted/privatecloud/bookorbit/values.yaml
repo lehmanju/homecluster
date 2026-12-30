@@ -17,7 +17,7 @@ controllers:
           APP_URL: https://bookorbit.devpi.de
           LIBRARY_BROWSE_ROOT: /books
           # Connection details come from the operator-managed CNPG app secret.
-          POSTGRES_HOST: bookorbit-db-rw.media.svc.cluster.local
+          POSTGRES_HOST: bookorbit-db-rw.bookorbit.svc.cluster.local
           POSTGRES_PORT: "5432"
           POSTGRES_USER:
             valueFrom:
