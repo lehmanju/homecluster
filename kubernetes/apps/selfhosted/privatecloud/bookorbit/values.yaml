@@ -1,0 +1,127 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/refs/heads/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+
+controllers:
+  bookorbit:
+    containers:
+      app:
+        image:
+          repository: ghcr.io/bookorbit/bookorbit
+          tag: 3.14.0@sha256:7311c33f36776d505b85e865b7a79e34590bfc9bdba1c02e2b87ee817ea067e4
+        env:
+          NODE_ENV: production
+          PORT: &port 3000
+          TZ: Europe/Berlin
+          PUID: "1000"
+          PGID: "1000"
+          APP_URL: https://bookorbit.devpi.de
+          LIBRARY_BROWSE_ROOT: /books
+          # Connection details come from the operator-managed CNPG app secret.
+          POSTGRES_HOST: bookorbit-db-rw.media.svc.cluster.local
+          POSTGRES_PORT: "5432"
+          POSTGRES_USER:
+            valueFrom:
+              secretKeyRef:
+                name: bookorbit-db-app
+                key: username
+          POSTGRES_PASSWORD:
+            valueFrom:
+              secretKeyRef:
+                name: bookorbit-db-app
+                key: password
+          POSTGRES_DB:
+            valueFrom:
+              secretKeyRef:
+                name: bookorbit-db-app
+                key: dbname
+        envFrom:
+          - secretRef:
+              name: bookorbit-secret
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/v1/health
+                port: *port
+              initialDelaySeconds: 30
+              periodSeconds: 30
+              failureThreshold: 3
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/v1/health
+                port: *port
+              initialDelaySeconds: 20
+              periodSeconds: 10
+              failureThreshold: 3
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/v1/health
+                port: *port
+              failureThreshold: 30
+              periodSeconds: 5
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
+        resources:
+          requests:
+            cpu: 100m
+            memory: 512Mi
+          limits:
+            memory: 2Gi
+
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+
+service:
+  app:
+    controller: bookorbit
+    ports:
+      http:
+        port: *port
+
+route:
+  app:
+    parentRefs:
+      - name: web-internal
+        namespace: cilium
+        sectionName: https
+    hostnames:
+      - bookorbit.devpi.de
+    rules:
+      - backendRefs:
+          - identifier: app
+            port: *port
+        matches:
+          - path:
+              type: PathPrefix
+              value: /
+
+persistence:
+  data:
+    existingClaim: bookorbit-data
+    globalMounts:
+      - path: /data
+  library:
+    existingClaim: bookorbit-library
+    globalMounts:
+      - path: /books
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
