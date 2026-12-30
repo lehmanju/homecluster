@@ -1,0 +1,29 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: sure-db
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:18-standard-trixie
+  storage:
+    size: 10Gi
+    storageClass: longhorn-ephemeral
+  bootstrap:
+    initdb:
+      database: sure
+      owner: sure
+      encoding: UTF8
+      localeCType: C.UTF-8
+      localeCollate: C.UTF-8
+      # Sure's migrations enable pgcrypto and, when an AI provider is used,
+      # pgvector. The application role is not a superuser, so create the
+      # extensions during bootstrap.
+      postInitApplicationSQL:
+        - CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+        - CREATE EXTENSION IF NOT EXISTS vector;
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi

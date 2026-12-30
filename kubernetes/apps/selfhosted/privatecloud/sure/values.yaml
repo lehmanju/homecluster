@@ -1,0 +1,199 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/refs/heads/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+
+controllers:
+  web:
+    containers:
+      app:
+        image:
+          repository: ghcr.io/we-promise/sure
+          tag: 2026.12.9@sha256:e0b7770bfcbeb6ea02a9508bd53b12ee20822c1c43111c7e73a204210ab99d67
+        env: &appEnv
+          RAILS_ENV: production
+          TZ: Europe/Berlin
+          PORT: &port 3000
+          SELF_HOSTED: "true"
+          ONBOARDING_STATE: open
+          APP_DOMAIN: sure.devpi.de
+          ALLOWED_HOSTS: sure.devpi.de,localhost
+          ALLOWED_ORIGINS: https://sure.devpi.de
+          RAILS_FORCE_SSL: "true"
+          RAILS_ASSUME_SSL: "true"
+          # Connection details come from the operator-managed CNPG app secret.
+          DB_HOST: sure-db-rw.sure.svc.cluster.local
+          DB_PORT: "5432"
+          POSTGRES_USER:
+            valueFrom:
+              secretKeyRef:
+                name: sure-db-app
+                key: username
+          POSTGRES_PASSWORD:
+            valueFrom:
+              secretKeyRef:
+                name: sure-db-app
+                key: password
+          POSTGRES_DB:
+            valueFrom:
+              secretKeyRef:
+                name: sure-db-app
+                key: dbname
+          EMAIL_SENDER: server@devpi.de
+          SMTP_ADDRESS: sendmail.devpi.de
+          SMTP_PORT: "587"
+          SMTP_TLS_ENABLED: "false"
+          SMTP_TLS_SKIP_VERIFY: "false"
+        envFrom:
+          - secretRef:
+              name: sure-secret
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /up
+                port: *port
+              initialDelaySeconds: 20
+              periodSeconds: 10
+              timeoutSeconds: 2
+              failureThreshold: 6
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /up
+                port: *port
+              initialDelaySeconds: 10
+              periodSeconds: 5
+              timeoutSeconds: 2
+              failureThreshold: 6
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /up
+                port: *port
+              failureThreshold: 30
+              periodSeconds: 5
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities: { drop: ["ALL"] }
+        resources:
+          requests:
+            cpu: 100m
+            memory: 512Mi
+          limits:
+            memory: 2Gi
+
+  worker:
+    containers:
+      app:
+        image:
+          repository: ghcr.io/we-promise/sure
+          tag: 2026.12.9@sha256:e0b7770bfcbeb6ea02a9508bd53b12ee20822c1c43111c7e73a204210ab99d67
+        command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+        env: *appEnv
+        envFrom:
+          - secretRef:
+              name: sure-secret
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities: { drop: ["ALL"] }
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+
+  redis:
+    containers:
+      redis:
+        image:
+          repository: docker.io/valkey/valkey
+          tag: 9.2.2
+        command:
+          - /bin/sh
+          - -c
+          - exec valkey-server --appendonly yes --dir /data --requirepass "$REDIS_PASSWORD"
+        env:
+          REDIS_PASSWORD:
+            valueFrom:
+              secretKeyRef:
+                name: sure-secret
+                key: REDIS_PASSWORD
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities: { drop: ["ALL"] }
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+
+service:
+  app:
+    controller: web
+    ports:
+      http:
+        port: *port
+  redis:
+    controller: redis
+    ports:
+      redis:
+        port: 6379
+
+route:
+  app:
+    parentRefs:
+      - name: web-internal
+        namespace: cilium
+        sectionName: https
+    hostnames:
+      - sure.devpi.de
+    rules:
+      - backendRefs:
+          - identifier: app
+            port: *port
+        matches:
+          - path:
+              type: PathPrefix
+              value: /
+
+persistence:
+  storage:
+    type: persistentVolumeClaim
+    accessMode: ReadWriteOnce
+    size: 5Gi
+    storageClass: longhorn-ephemeral
+    retain: true
+    advancedMounts:
+      web:
+        app:
+          - path: /rails/storage
+      worker:
+        app:
+          - path: /rails/storage
+  redis:
+    type: persistentVolumeClaim
+    accessMode: ReadWriteOnce
+    size: 1Gi
+    storageClass: longhorn-ephemeral
+    retain: true
+    advancedMounts:
+      redis:
+        redis:
+          - path: /data
