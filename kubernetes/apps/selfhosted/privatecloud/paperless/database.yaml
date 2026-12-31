@@ -1,0 +1,28 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: paperless-db
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:18-standard-trixie
+  storage:
+    size: 10Gi
+    storageClass: longhorn-ephemeral
+  bootstrap:
+    initdb:
+      database: paperless
+      owner: paperless
+      encoding: UTF8
+      # Preserve the locale of the existing standalone database.
+      localeCType: en_US.utf8
+      localeCollate: en_US.utf8
+      # Paperless's database role is not a superuser, so create extensions
+      # during bootstrap.
+      postInitApplicationSQL:
+        - CREATE EXTENSION IF NOT EXISTS pg_trgm;
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
