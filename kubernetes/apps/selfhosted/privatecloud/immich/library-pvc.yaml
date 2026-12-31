@@ -10,4 +10,4 @@ spec:
   storageClassName: longhorn-ephemeral
   resources:
     requests:
-      storage: 50Gi
+      storage: 200Gi
