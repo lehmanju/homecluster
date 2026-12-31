@@ -3,7 +3,6 @@
 
 controllers:
   paperless:
-    replicas: 0
     containers:
       app:
         image:
@@ -31,14 +30,22 @@ controllers:
           # Configure redis integration
           PAPERLESS_REDIS: redis://paperless-redis.paperless.svc.cluster.local:6379
           # Configure postgres integration
-          PAPERLESS_DBHOST: paperless-postgres.paperless.svc.cluster.local
-          PAPERLESS_DBNAME: paperless
-          PAPERLESS_DBUSER: paperless
+          PAPERLESS_DBHOST: paperless-db-rw.paperless.svc.cluster.local
+          PAPERLESS_DBNAME:
+            valueFrom:
+              secretKeyRef:
+                name: paperless-db-app
+                key: dbname
+          PAPERLESS_DBUSER:
+            valueFrom:
+              secretKeyRef:
+                name: paperless-db-app
+                key: username
           PAPERLESS_DBPASS:
             valueFrom:
               secretKeyRef:
-                name: paperless-secret
-                key: PAPERLESS_POSTGRES_PASSWORD
+                name: paperless-db-app
+                key: password
           # Configure admin user
           PAPERLESS_ADMIN_USER:
             valueFrom:
