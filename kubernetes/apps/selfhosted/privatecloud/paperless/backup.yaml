@@ -8,21 +8,6 @@ spec:
         name: paperless-data-b
 ---
 apiVersion: kopiur.home-operations.com/v1alpha1
-kind: SnapshotPolicy
-metadata:
-  name: paperless-db-b
-spec:
-  sources:
-    - pvc:
-        name: paperless-db-b
-  mover:
-    securityContext:
-      runAsUser: 999
-      runAsGroup: 999
-    podSecurityContext:
-      fsGroup: 999
----
-apiVersion: kopiur.home-operations.com/v1alpha1
 kind: SnapshotSchedule
 metadata:
   name: paperless-data-b
@@ -33,16 +18,6 @@ spec:
     cron: "30 5 * * *"
 ---
 apiVersion: kopiur.home-operations.com/v1alpha1
-kind: SnapshotSchedule
-metadata:
-  name: paperless-db-b
-spec:
-  policyRef:
-    name: paperless-db-b
-  schedule:
-    cron: "40 5 * * *"
----
-apiVersion: kopiur.home-operations.com/v1alpha1
 kind: Restore
 metadata:
   name: paperless-data-b
@@ -50,21 +25,6 @@ spec:
   source:
     fromPolicy:
       name: paperless-data-b
----
-apiVersion: kopiur.home-operations.com/v1alpha1
-kind: Restore
-metadata:
-  name: paperless-db-b
-spec:
-  source:
-    fromPolicy:
-      name: paperless-db-b
-  mover:
-    securityContext:
-      runAsUser: 999
-      runAsGroup: 999
-    podSecurityContext:
-      fsGroup: 999
 ---
 apiVersion: kopiur.home-operations.com/v1alpha1
 kind: SnapshotPolicy

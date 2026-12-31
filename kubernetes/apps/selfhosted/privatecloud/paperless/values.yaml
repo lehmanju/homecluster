@@ -88,27 +88,6 @@ controllers:
           limits:
             memory: 128Mi
 
-  postgres:
-    containers:
-      postgres:
-        image:
-          repository: docker.io/postgres
-          tag: 15.19
-        env:
-          POSTGRES_DB: paperless
-          POSTGRES_USER: paperless
-          POSTGRES_PASSWORD:
-            valueFrom:
-              secretKeyRef:
-                name: paperless-secret
-                key: PAPERLESS_POSTGRES_PASSWORD
-        resources:
-          requests:
-            cpu: 10m
-            memory: 128Mi
-          limits:
-            memory: 512Mi
-
 service:
   app:
     controller: paperless
@@ -120,12 +99,6 @@ service:
     ports:
       http:
         port: 6379
-  postgres:
-    controller: postgres
-    ports:
-      http:
-        port: 5432
-
 route:
   app:
     parentRefs:
@@ -150,9 +123,3 @@ persistence:
       paperless:
         app:
           - path: /data/local
-  db:
-    existingClaim: paperless-db-b
-    advancedMounts:
-      postgres:
-        postgres:
-          - path: /var/lib/postgresql/data
