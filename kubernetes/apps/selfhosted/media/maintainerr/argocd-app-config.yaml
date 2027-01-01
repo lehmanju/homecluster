@@ -1,0 +1,7 @@
+helm:
+  chart: app-template
+  releaseName: maintainerr
+  version: 5.4.0
+  repo: https://bjw-s-labs.github.io/helm-charts
+app:
+  namespace: media

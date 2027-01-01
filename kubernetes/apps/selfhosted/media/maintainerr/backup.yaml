@@ -1,0 +1,27 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: maintainerr
+spec:
+  sources:
+    - pvc:
+        name: maintainerr
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: maintainerr
+spec:
+  policyRef:
+    name: maintainerr
+  schedule:
+    cron: "40 2 * * *"
+---
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Restore
+metadata:
+  name: maintainerr
+spec:
+  source:
+    fromPolicy:
+      name: maintainerr
